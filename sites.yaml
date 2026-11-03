@@ -1,0 +1,161 @@
+# ---------------------------------------------------------------------------
+# sites.yaml  -  one entry per portal.
+#
+# Every site ships with enabled: false and item: "TODO" because the CSS selector
+# for each notice list must be confirmed against the LIVE page. Workflow:
+#   1. python monitor.py --inspect <url>            (add --browser for JS-heavy pages)
+#   2. copy the suggested `item:` selector below, set enabled: true
+#   3. python monitor.py --dry-run --only <id>      (check titles/links look right)
+#
+# Fields
+#   id          short unique slug (never change it later: it is part of the dedup key)
+#   name        label shown in Telegram alerts
+#   url         page that lists the notices   (VERIFY all URLs below)
+#   enabled     true/false
+#   mode        auto (HTTP first, browser fallback) | static (HTTP only) | browser (skip HTTP)
+#   item        CSS selector matching each notice (an <a> or a wrapper containing one <a>)
+#   title       optional CSS selector inside `item` for the title text
+#   wait_for    optional CSS selector the browser should wait for (JS-rendered lists)
+#   min_items   sanity floor: fewer items than this = parse failure, nothing is stored
+#   exclude     optional regex; titles matching it are ignored
+#   tags        optional {tag: regex}; notices matching no tag are dropped (shared pages)
+#   verify_ssl  false for portals with broken certificate chains
+#   runner      cloud (default, GitHub Actions) | india (Termux / home box, HTTP only)
+# ---------------------------------------------------------------------------
+sites:
+  - id: jeemain
+    name: JEE Main (NTA)
+    url: https://jeemain.nta.nic.in/
+    enabled: false
+    mode: browser
+    item: "TODO"
+    min_items: 5
+    verify_ssl: false
+
+  - id: cuet
+    name: CUET UG (NTA)
+    url: https://cuet.nta.nic.in/
+    enabled: false
+    mode: browser
+    item: "TODO"
+    min_items: 5
+    verify_ssl: false
+
+  - id: viteee
+    name: VITEEE
+    url: https://viteee.vit.ac.in/
+    enabled: false
+    mode: auto
+    item: "TODO"
+    min_items: 3
+
+  - id: bitsat
+    name: BITSAT
+    url: https://admissions.bits-pilani.ac.in/
+    enabled: false
+    mode: auto
+    item: "TODO"
+    min_items: 3
+
+  # MHT CET and B.Sc Nursing CET share ONE page: fetch once, route by keyword.
+  - id: cetcell
+    name: Maharashtra CET Cell
+    url: https://cetcell.mahacet.org/notices/
+    enabled: false
+    mode: auto
+    item: "TODO"
+    min_items: 5
+    tags:
+      mht-cet: "(?i)mht[\\s-]*cet|\\bPCM\\b|\\bPCB\\b|\\bCAP\\b"
+      bsc-nursing: "(?i)nursing"
+      # remove the `tags` block entirely to receive every CET Cell notice
+
+  - id: nda
+    name: NDA I (UPSC)
+    url: https://www.upsc.gov.in/             # replace with the exact notices/exam page
+    enabled: false
+    mode: auto
+    item: "TODO"
+    min_items: 3
+    exclude: "(?i)advertisement no|recruitment"
+
+  - id: nata
+    name: NATA
+    url: https://www.nata.in/                  # VERIFY
+    enabled: false
+    mode: auto
+    item: "TODO"
+
+  - id: kcet
+    name: KCET (KEA)
+    url: https://cetonline.karnataka.gov.in/kea/   # VERIFY
+    enabled: false
+    mode: auto
+    item: "TODO"
+    verify_ssl: false
+
+  - id: keam
+    name: KEAM
+    url: https://cee.kerala.gov.in/                # VERIFY
+    enabled: false
+    mode: auto
+    item: "TODO"
+    verify_ssl: false
+
+  - id: uceed
+    name: UCEED
+    url: https://www.uceed.iitb.ac.in/             # VERIFY
+    enabled: false
+    mode: auto
+    item: "TODO"
+
+  - id: srmjeee
+    name: SRMJEEE
+    url: https://srmjeee.srmist.edu.in/            # VERIFY
+    enabled: false
+    mode: auto
+    item: "TODO"
+
+  - id: comedk
+    name: COMEDK UGET
+    url: https://www.comedk.org/                   # VERIFY
+    enabled: false
+    mode: auto
+    item: "TODO"
+
+  - id: met
+    name: MET (Manipal)
+    url: https://manipal.edu/                      # replace with the MET admissions page
+    enabled: false
+    mode: auto
+    item: "TODO"
+
+  - id: nest
+    name: NEST
+    url: https://www.nestexam.in/                  # VERIFY
+    enabled: false
+    mode: auto
+    item: "TODO"
+
+  - id: ugee
+    name: UGEE (IIIT Hyderabad)
+    url: https://www.iiit.ac.in/admissions/        # VERIFY
+    enabled: false
+    mode: auto
+    item: "TODO"
+
+  - id: iiser
+    name: IISER (IAT)
+    url: https://www.iiseradmission.in/            # VERIFY
+    enabled: false
+    mode: auto
+    item: "TODO"
+
+  # Example of a site that only works from an Indian IP (runs on the Termux/home runner):
+  # - id: example-geoblocked
+  #   name: Example
+  #   url: https://example.gov.in/notices
+  #   enabled: true
+  #   mode: static
+  #   runner: india
+  #   item: "table a[href$='.pdf']"

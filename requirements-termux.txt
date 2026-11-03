@@ -1,0 +1,4 @@
+# For the optional "india" runner (Termux / home server). No browser tier here.
+httpx[http2]>=0.27
+beautifulsoup4>=4.12
+pyyaml>=6.0
