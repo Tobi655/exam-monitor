@@ -61,14 +61,12 @@ sites:
   - id: cetcell
     name: Maharashtra CET Cell
     url: https://cetcell.mahacet.org/notices/
-    enabled: false
+    enabled: true
     mode: auto
-    item: "TODO"
+    item: ".elementor-tab-content[data-tab='1'] tbody tr"
+    title: "td[data-column='Subject']"
     min_items: 5
-    tags:
-      mht-cet: "(?i)mht[\\s-]*cet|\\bPCM\\b|\\bPCB\\b|\\bCAP\\b"
-      bsc-nursing: "(?i)nursing"
-      # remove the `tags` block entirely to receive every CET Cell notice
+    exclude: "(?i)quotation|calling letter|संपर्क अधिकारी|विशेष कार्य अधिकारी"
 
   - id: nda
     name: NDA I (UPSC)

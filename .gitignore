@@ -4,3 +4,7 @@ __pycache__/
 .venv/
 run.log
 .pytest_cache/
+dotenv
+node_modules/.bin/dotenv.cmd
+node_modules/.bin/dotenv.ps1
+

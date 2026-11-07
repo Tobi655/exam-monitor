@@ -23,6 +23,7 @@ import logging
 import os
 import re
 import sys
+import pathlib
 import unicodedata
 from datetime import datetime, timezone
 from urllib.parse import parse_qsl, urlencode, urljoin, urlparse, urlunparse
@@ -36,6 +37,28 @@ try:
     PARSER = "lxml"
 except ImportError:  # e.g. Termux without libxml2
     PARSER = "html.parser"
+
+def load_dotenv(path: pathlib.Path | None = None) -> None:
+    """Minimal .env loader. Real environment variables (e.g. GitHub Secrets) always win."""
+    p = path or pathlib.Path(__file__).with_name(".env")
+    if not p.is_file():
+        return                      # on GitHub Actions there is no .env: no-op
+    for line in p.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        if line.startswith("export "):
+            line = line[7:]
+        key, val = line.split("=", 1)
+        val = val.strip()
+        if val[:1] in ("'", '"') and val.count(val[0]) >= 2:
+            val = val[1:val.index(val[0], 1)]          # quoted: keep everything inside
+        else:
+            val = re.split(r"\s+#", val, maxsplit=1)[0].strip()  # drop inline comment
+        os.environ.setdefault(key.strip(), val)
+
+
+load_dotenv()
 
 RUNNER = os.environ.get("RUNNER", "cloud")  # "cloud" (GitHub Actions) or "india" (Termux / home box)
 FAIL_ALERT_AFTER = 3                        # consecutive failed runs before an admin alert
@@ -82,7 +105,10 @@ def canon_url(u: str | None) -> str | None:
 
 
 def fingerprint(site_id: str, url: str | None, title: str) -> str:
-    basis = url or title.lower()
+    if url and urlparse(url).path.lower().endswith(".pdf"):
+        basis = url                                  # PDFs are unique per notice
+    else:
+        basis = f"{url or ''}|{title.lower()}"       # portal links: URL + title
     return hashlib.sha256(f"{site_id}|{basis}".encode("utf-8")).hexdigest()
 
 
