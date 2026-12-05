@@ -20,7 +20,8 @@ Optional second runner (Termux / home PC) for portals that only respond to India
 | `monitor.py` | The whole agent: fetch, extract, dedup, alert, `--inspect`, `--dry-run` |
 | `sites.yaml` | Your portals. **Every site ships disabled** until its selector is confirmed |
 | `schema.sql` | Supabase tables (`notices`, `site_state`) |
-| `.github/workflows/monitor.yml` | The cron job (08:00, 14:00, 20:00 IST) |
+| `.github/workflows/monitor-fast.yml` | 5-min cron for priority sites (`tier: fast`) |
+| `.github/workflows/monitor.yml` | 30-min cron for all other sites (`tier: normal`) |
 | `.github/workflows/keepalive.yml` | Best-effort guard against GitHub's 60-day inactivity pause |
 | `requirements*.txt`, `.env.example` | Dependencies and secrets template |
 | `tests/test_core.py` | Unit tests (`pytest`) |
@@ -134,6 +135,7 @@ If `--inspect` finds nothing useful, open the page in Chrome, press F12, right-c
 | `tags` | `{tag: regex}` routing for shared pages. Notices matching no tag are dropped |
 | `verify_ssl` | `false` for portals with broken certificate chains |
 | `runner` | `cloud` (default) or `india` |
+| `tier` | `fast` (5-min cron) or `normal` (default, 30-min cron) |
 
 **Tip for shared pages:** MHT CET and B.Sc Nursing CET are the same URL, so they are one site (`cetcell`) with two tags. Delete the `tags` block to receive every CET Cell notice.
 
@@ -144,13 +146,13 @@ If `--inspect` finds nothing useful, open the page in Chrome, press F12, right-c
 3. **Run 1 is a silent baseline.** Every notice currently on each page is stored as already-notified, so students aren't flooded with old items.
 4. Prove the pipeline end to end: in Supabase **Table Editor → notices**, delete one row for a site, then run the workflow again. You should get **exactly one** alert for that notice. Run it a third time and you should get none.
 
-From here the cron schedule takes over (08:00, 14:00, 20:00 IST).
+From here the cron schedules take over (`*/5 * * * *` for `tier: fast`, `2,32 * * * *` for `tier: normal`).
 
 ## Step 8. Daily operation
 
 | I want to… | Do this |
 |---|---|
-| Change how often it runs | Edit the `cron` line in `monitor.yml` (UTC). Hourly: `"0 * * * *"`, practical on a public repo. A private repo would exceed 2,000 min/month |
+| Change how often it runs | Edit `cron` in `monitor-fast.yml` (`tier: fast`) or `monitor.yml` (`tier: normal`). High-frequency crons are practical on a public repo; a private repo will exceed 2,000 min/month |
 | Add a portal | Add an entry to `sites.yaml` (Step 6), push |
 | Pause one portal | `enabled: false` |
 | Re-baseline a portal (after a redesign) | SQL: `delete from notices where site_id='cetcell'; delete from site_state where site_id='cetcell';` then run once |

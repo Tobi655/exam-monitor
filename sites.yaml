@@ -21,47 +21,51 @@
 #   tags        optional {tag: regex}; notices matching no tag are dropped (shared pages)
 #   verify_ssl  false for portals with broken certificate chains
 #   runner      cloud (default, GitHub Actions) | india (Termux / home box, HTTP only)
+#   tier        fast (5-min cron) | normal (default, 30-min cron)
 # ---------------------------------------------------------------------------
 sites:
   - id: jeemain
     name: JEE Main (NTA)
     url: https://jeemain.nta.nic.in/
-    enabled: false
-    mode: browser
-    item: "TODO"
-    min_items: 5
+    enabled: true
+    tier: fast
+    mode: auto
+    item: "#public-notices-content li a"
+    min_items: 1
     verify_ssl: false
 
   - id: cuet
     name: CUET UG (NTA)
     url: https://cuet.nta.nic.in/
-    enabled: false
-    mode: browser
-    item: "TODO"
+    enabled: true
+    mode: auto
+    item: "#public-notice-content li a"
     min_items: 5
     verify_ssl: false
 
   - id: viteee
     name: VITEEE
     url: https://viteee.vit.ac.in/
-    enabled: false
+    enabled: true
     mode: auto
-    item: "TODO"
-    min_items: 3
+    item: ".public-notice-item"
+    title: "mark"
+    min_items: 1
 
   - id: bitsat
     name: BITSAT
-    url: https://admissions.bits-pilani.ac.in/
-    enabled: false
+    url: https://admissions.bits-pilani.ac.in/FD/FD.html
+    enabled: true
     mode: auto
-    item: "TODO"
-    min_items: 3
+    item: ".notices_FD > .notice > .notice"
+    title: "h3"
+    min_items: 1
 
-  # MHT CET and B.Sc Nursing CET share ONE page: fetch once, route by keyword.
   - id: cetcell
     name: Maharashtra CET Cell
     url: https://cetcell.mahacet.org/notices/
     enabled: true
+    tier: fast
     mode: auto
     item: ".elementor-tab-content[data-tab='1'] tbody tr"
     title: "td[data-column='Subject']"
@@ -70,11 +74,11 @@ sites:
 
   - id: nda
     name: NDA I (UPSC)
-    url: https://www.upsc.gov.in/             # replace with the exact notices/exam page
-    enabled: false
+    url: https://www.upsc.gov.in/examinations/National%20Defence%20Academy%20and%20Naval%20Academy%20Examination%20%28I%29%2C%202027
+    enabled: true
     mode: auto
-    item: "TODO"
-    min_items: 3
+    item: ".view-exam-rel-info table tbody tr"
+    min_items: 1
     exclude: "(?i)advertisement no|recruitment"
 
   - id: nata
@@ -148,6 +152,7 @@ sites:
     enabled: false
     mode: auto
     item: "TODO"
+
 
   # Example of a site that only works from an Indian IP (runs on the Termux/home runner):
   # - id: example-geoblocked

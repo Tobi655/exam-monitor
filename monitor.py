@@ -9,6 +9,7 @@ Usage
   python monitor.py                       # normal run (needs env vars, see README)
   python monitor.py --dry-run             # fetch + parse + print, no DB, no Telegram
   python monitor.py --dry-run --only jeemain,cetcell
+  python monitor.py --dry-run --tier fast # only sites with tier: fast
   python monitor.py --inspect URL         # print candidate CSS selectors for a page
   python monitor.py --inspect URL --browser
   python monitor.py --test-telegram       # send a hello message to your chats
@@ -452,16 +453,30 @@ def need(name: str) -> str:
     return v
 
 
+def select_sites(
+    all_sites: list[dict],
+    runner: str = RUNNER,
+    only: set[str] | None = None,
+    tier: str | None = None,
+) -> list[dict]:
+    """Filter enabled sites by runner, optional --only set, and optional tier."""
+    return [
+        s for s in all_sites
+        if s.get("enabled", True)
+        and s.get("runner", "cloud") == runner
+        and (only is None or s["id"] in only)
+        and (tier is None or (s.get("tier") or "normal") == tier)
+    ]
+
+
 async def run(args) -> int:
     with open(args.config, encoding="utf-8") as f:
         all_sites = yaml.safe_load(f)["sites"]
     only = set(args.only.split(",")) if args.only else None
-    sites = [s for s in all_sites
-             if s.get("enabled", True)
-             and s.get("runner", "cloud") == RUNNER
-             and (only is None or s["id"] in only)]
+    tier = args.tier or os.environ.get("TIER") or None
+    sites = select_sites(all_sites, runner=RUNNER, only=only, tier=tier)
     if not sites:
-        log.warning("No sites to run (check enabled/runner/--only).")
+        log.warning("No sites to run (check enabled/runner/--only/--tier).")
         return 0
     dry = args.dry_run or os.environ.get("DRY_RUN") == "1"
 
@@ -519,6 +534,8 @@ def main() -> None:
     ap.add_argument("--config", default="sites.yaml")
     ap.add_argument("--dry-run", action="store_true", help="fetch+parse+print only")
     ap.add_argument("--only", help="comma-separated site ids")
+    ap.add_argument("--tier", choices=("fast", "normal"),
+                    help="only run sites in this schedule tier (default: all)")
     ap.add_argument("--inspect", metavar="URL", help="suggest CSS selectors for a page")
     ap.add_argument("--browser", action="store_true", help="with --inspect: force headless browser")
     ap.add_argument("--test-telegram", action="store_true")

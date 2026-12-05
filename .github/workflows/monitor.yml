@@ -2,20 +2,28 @@ name: monitor
 
 on:
   schedule:
-    # UTC. 02:30, 08:30, 14:30 UTC = 08:00, 14:00, 20:00 IST. GitHub may delay runs by several minutes.
-    - cron: "30 2,8,14 * * *"
+    # UTC. Runs every 30 min at :02 and :32 (offset from :00/:30 to avoid GitHub queue spikes) for normal-tier sites.
+    - cron: "2,32 * * * *"
   workflow_dispatch:
     inputs:
       only:
         description: "Comma-separated site ids (blank = all)"
         required: false
+      tier:
+        description: "Schedule tier to run manually"
+        type: choice
+        options:
+          - all
+          - normal
+          - fast
+        default: all
       dry_run:
         description: "Dry run (no DB writes, no Telegram)"
         type: boolean
         default: false
 
 concurrency:
-  group: monitor
+  group: monitor-normal
   cancel-in-progress: false
 
 jobs:
@@ -50,7 +58,9 @@ jobs:
           TELEGRAM_ADMIN_CHAT_ID: ${{ secrets.TELEGRAM_ADMIN_CHAT_ID }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
           ONLY: ${{ inputs.only }}
+          TIER: ${{ github.event_name == 'schedule' && 'normal' || (inputs.tier != 'all' && inputs.tier || '') }}
         run: |
           ARGS=""
-          if [ -n "$ONLY" ]; then ARGS="--only $ONLY"; fi
+          if [ -n "$TIER" ]; then ARGS="$ARGS --tier $TIER"; fi
+          if [ -n "$ONLY" ]; then ARGS="$ARGS --only $ONLY"; fi
           python monitor.py $ARGS

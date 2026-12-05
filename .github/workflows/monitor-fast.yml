@@ -1,0 +1,57 @@
+name: monitor-fast
+
+on:
+  schedule:
+    # UTC. Runs every 5 min (GitHub's minimum interval) for priority sites (tier: fast in sites.yaml).
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Comma-separated fast-tier site ids (blank = all fast sites)"
+        required: false
+      dry_run:
+        description: "Dry run (no DB writes, no Telegram)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: monitor-fast
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+
+      - run: playwright install --with-deps chromium
+
+      - name: Run monitor (fast tier)
+        env:
+          RUNNER: cloud
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_ADMIN_CHAT_ID: ${{ secrets.TELEGRAM_ADMIN_CHAT_ID }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+          ONLY: ${{ inputs.only }}
+          TIER: fast
+        run: |
+          ARGS="--tier $TIER"
+          if [ -n "$ONLY" ]; then ARGS="$ARGS --only $ONLY"; fi
+          python monitor.py $ARGS

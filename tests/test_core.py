@@ -81,3 +81,19 @@ def test_build_messages_splits_and_escapes():
 def test_suggest_selectors_finds_notice_list():
     found = m.suggest_selectors(PAGE)
     assert found and "notices" in found[0][0] and found[0][1] >= 3
+
+
+def test_select_sites_filters_by_tier_only_runner_and_enabled():
+    sites = [
+        {"id": "jeemain", "enabled": True, "tier": "fast"},
+        {"id": "cetcell", "enabled": True, "tier": "fast"},
+        {"id": "cuet", "enabled": True},                        # defaults to normal
+        {"id": "viteee", "enabled": True, "tier": "normal"},
+        {"id": "disabled_fast", "enabled": False, "tier": "fast"},
+        {"id": "india_fast", "enabled": True, "tier": "fast", "runner": "india"},
+    ]
+    assert [s["id"] for s in m.select_sites(sites, runner="cloud", tier="fast")] == ["jeemain", "cetcell"]
+    assert [s["id"] for s in m.select_sites(sites, runner="cloud", tier="normal")] == ["cuet", "viteee"]
+    assert [s["id"] for s in m.select_sites(sites, runner="cloud")] == ["jeemain", "cetcell", "cuet", "viteee"]
+    assert [s["id"] for s in m.select_sites(sites, runner="cloud", only={"cuet", "jeemain"})] == ["jeemain", "cuet"]
+    assert [s["id"] for s in m.select_sites(sites, runner="india", tier="fast")] == ["india_fast"]
