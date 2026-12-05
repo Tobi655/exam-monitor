@@ -30,8 +30,63 @@ sites:
     enabled: true
     tier: fast
     mode: auto
-    item: "#public-notices-content li a"
+    item: ".vc_tta-panel .gen-list li a"
     min_items: 1
+    verify_ssl: false
+
+  - id: neet
+    name: NEET UG (NTA)
+    url: https://neet.nta.nic.in/
+    enabled: true
+    tier: fast
+    mode: auto
+    item: ".vc_tta-panel .gen-list li a"
+    min_items: 5
+    verify_ssl: false
+
+  - id: jeeadv
+    name: JEE (Advanced)
+    url: https://jeeadv.ac.in/
+    enabled: true
+    mode: auto
+    item: "#announcements .ann-card"
+    title: ".announcement__text"
+    min_items: 1
+
+  - id: josaa
+    name: JoSAA
+    url: https://josaa.nic.in/
+    enabled: true
+    mode: auto
+    item: ".vc_tta-panel .gen-list li a"
+    min_items: 1
+    verify_ssl: false
+
+  - id: wbjee
+    name: WBJEE (WBJEEB)
+    url: https://wbjeeb.nic.in/wbjee/
+    enabled: true
+    mode: auto
+    item: "div.gen-list > ul > li > a"
+    min_items: 5
+    verify_ssl: false
+
+  - id: mcc
+    name: MCC (NEET UG Counselling)
+    url: https://mcc.nic.in/ug-medical-counselling/
+    enabled: true
+    mode: auto
+    item: "div.gen-list > ul > li > a"
+    min_items: 5
+    verify_ssl: false
+
+  - id: aaccc
+    name: AACCC (AYUSH UG Counselling)
+    url: https://aaccc.gov.in/ug-counselling/
+    enabled: true
+    mode: auto
+    item: "div.gen-list > ul > li > a"
+    min_items: 5
     verify_ssl: false
 
   - id: cuet
@@ -60,6 +115,7 @@ sites:
     item: ".notices_FD > .notice > .notice"
     title: "h3"
     min_items: 1
+    verify_ssl: false
 
   - id: cetcell
     name: Maharashtra CET Cell
@@ -74,12 +130,13 @@ sites:
 
   - id: nda
     name: NDA I (UPSC)
-    url: https://www.upsc.gov.in/examinations/National%20Defence%20Academy%20and%20Naval%20Academy%20Examination%20%28I%29%2C%202027
+    url: https://www.upsc.gov.in/active-examinations/
     enabled: true
     mode: auto
-    item: ".view-exam-rel-info table tbody tr"
+    item: "div#pills-cards a.exam-card-link"
     min_items: 1
-    exclude: "(?i)advertisement no|recruitment"
+    tags:
+      nda: "(?i)national defence academy|\\bnda\\b"
 
   - id: nata
     name: NATA
@@ -90,26 +147,35 @@ sites:
 
   - id: kcet
     name: KCET (KEA)
-    url: https://cetonline.karnataka.gov.in/kea/   # VERIFY
-    enabled: false
+    url: https://cetonline.karnataka.gov.in/kea/
+    enabled: true
     mode: auto
-    item: "TODO"
+    item: "div.adm-body > ul.adm-list > li.adm-item > a"
+    min_items: 1
     verify_ssl: false
+    tags:                                # remove tags block to receive all KEA notices
+      kcet: "(?i)ugcet|kcet"
 
   - id: keam
     name: KEAM
-    url: https://cee.kerala.gov.in/                # VERIFY
-    enabled: false
+    url: https://cee.kerala.gov.in/cee/index.php
+    enabled: true
     mode: auto
-    item: "TODO"
+    item: "div.d-inline-flex > div.ms-2 > a.btn-link"
+    min_items: 1
     verify_ssl: false
+    tags:                                # remove tags block to receive all CEE Kerala notices
+      keam: "(?i)keam"
 
   - id: uceed
     name: UCEED
-    url: https://www.uceed.iitb.ac.in/             # VERIFY
-    enabled: false
-    mode: auto
-    item: "TODO"
+    url: https://www.uceed.iitb.ac.in/
+    enabled: true
+    mode: browser
+    wait_for: "div.card.mb-5 p.card-header-title"
+    item: "div.card.mb-5"
+    title: "div.card-content"
+    min_items: 1
 
   - id: srmjeee
     name: SRMJEEE
@@ -141,17 +207,21 @@ sites:
 
   - id: ugee
     name: UGEE (IIIT Hyderabad)
-    url: https://www.iiit.ac.in/admissions/        # VERIFY
-    enabled: false
+    url: https://ugadmissions.iiit.ac.in/
+    enabled: true
     mode: auto
-    item: "TODO"
+    item: "div.d-flex > div > div.content > a"
+    min_items: 1
 
   - id: iiser
     name: IISER (IAT)
-    url: https://www.iiseradmission.in/            # VERIFY
-    enabled: false
-    mode: auto
-    item: "TODO"
+    url: https://www.iiseradmission.in/
+    enabled: true
+    mode: browser
+    wait_for: "div.justify-content-sm-center a"
+    item: "div.justify-content-sm-center > div > strong > a"
+    min_items: 1
+    verify_ssl: false
 
 
   # Example of a site that only works from an Indian IP (runs on the Termux/home runner):
