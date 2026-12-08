@@ -217,9 +217,8 @@ sites:
     name: IISER (IAT)
     url: https://www.iiseradmission.in/
     enabled: true
-    mode: browser
-    wait_for: "div.justify-content-sm-center a"
-    item: "div.justify-content-sm-center > div > strong > a"
+    mode: auto
+    item: "section.notifications-section li, section.notifications-section .container > div:not(.section-header):not(:has(li))"
     min_items: 1
     verify_ssl: false
 
